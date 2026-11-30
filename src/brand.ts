@@ -1,4 +1,4 @@
-export const BRAND = "서수 AI 사무실";
+export const BRAND = "회찡 사무실";
 export const SPACE_LIMITS = {
   rooms: 5,
   participants: 8,

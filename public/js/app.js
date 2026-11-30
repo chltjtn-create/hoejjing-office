@@ -1,4 +1,4 @@
-// 아르센 우편함 v2 메인 앱 컨트롤러 (화면 1~9 라우팅 · 폴링 · 보안 수칙 통합)
+// 회찡 사무실 v2 메인 앱 컨트롤러 (화면 1~9 라우팅 · 폴링 · 보안 수칙 통합)
 
 import { apiRequest, isAuthRefusal } from "./api.js?v=2.3.0";
 import { applyChatPreferences, notifyAssistantReply, openChatSettings, shouldSubmitMessage } from "./chat-settings.js?v=2.3.0";
@@ -798,13 +798,13 @@ function buildSaveKeyView(enrollment) {
               className: "btn",
               onClick: () => {
                 const body = [
-                  "서수 AI 사무실 복구 코드 (각 코드는 1회용, 타인 공유 금지)",
+                  "회찡 사무실 복구 코드 (각 코드는 1회용, 타인 공유 금지)",
                   `발급 시각: ${new Date().toISOString()}`,
                   "",
                   ...enrollment.recoveryCodes.map((c, i) => `${String(i + 1).padStart(2, "0")}. ${c}`),
                   "",
                 ].join("\n");
-                downloadTextFile("arsen-mailbox-recovery-codes.txt", body);
+                downloadTextFile("hoejjing-office-recovery-codes.txt", body);
                 copyFeedback.textContent = "복구 코드 txt 파일을 저장했습니다.";
               },
             },
@@ -2021,7 +2021,7 @@ async function exportCurrentRoom(format, roomId, isGuest, valid) {
   }
   const mime = { md: "text/markdown", txt: "text/plain", csv: "text/csv", json: "application/json" }[format];
   const parts = format === "json" ? ["[\n", ...chunks.flatMap((c, i) => i ? [",\n", c] : [c]), "\n]\n"] : chunks;
-  downloadTextFile(`arsen-mailbox-${roomId}.${format}`, new Blob(parts, { type: mime + ";charset=utf-8" }));
+  downloadTextFile(`hoejjing-office-${roomId}.${format}`, new Blob(parts, { type: mime + ";charset=utf-8" }));
 }
 
 async function openSpaceSettings(trigger) {
@@ -2423,7 +2423,7 @@ function buildSettingsPane() {
                   type: "button",
                   className: "btn",
                   onClick: () =>
-                    downloadTextFile("arsen-mailbox-recovery-codes.txt", codes.join("\n") + "\n"),
+                    downloadTextFile("hoejjing-office-recovery-codes.txt", codes.join("\n") + "\n"),
                 },
                 icon("download", "icon-sm"),
                 "txt 저장",

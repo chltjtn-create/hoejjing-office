@@ -13,7 +13,7 @@ const THEME_STORAGE_KEY = "arsen.mailbox.v2.theme";
 export const CHAT_SKINS = Object.freeze([
   {
     id: "arsen",
-    label: "아르센 서재",
+    label: "클래식 서재",
     desc: "따뜻한 종이 질감과 청록 포인트 (기본)",
   },
   {
@@ -328,9 +328,9 @@ export function notifyAssistantReply(roomId, messageId) {
   let browserShown = false;
   if (prefs.browserNotify && getNotificationSupportState() === "granted") {
     try {
-      const notice = new window.Notification("ARSEN 우편함 · 새 비서 답변", {
+      const notice = new window.Notification("회찡 사무실 · 새 비서 답변", {
         body: "열어 둔 대화방에 AI 비서의 새 답변이 도착했습니다.",
-        tag: `arsen-mailbox-reply-${String(roomId)}`,
+        tag: `hoejjing-office-reply-${String(roomId)}`,
         silent: true,
       });
       notice.onclick = () => {

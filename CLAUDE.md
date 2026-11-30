@@ -1,7 +1,7 @@
-# 서수 AI 사무실 (chltjtn-create/arsen-mailbox) — Claude 작업 안내
+# 회찡 사무실 (chltjtn-create/arsen-mailbox) — Claude 작업 안내
 
-이 저장소는 서수님 개인 전용 AI 협업 공간 **서수 AI 사무실**(`https://my-mailbox.chltjtn.workers.dev`)의 소스 코드입니다.  
-원본 오픈소스(`tti9494/arsen-mailbox`)를 포크하여 서수님의 개인 Cloudflare 계정에 단독 배포·운영 중입니다.
+이 저장소는 서수님 개인 전용 AI 협업 공간 **회찡 사무실**(`https://my-mailbox.chltjtn.workers.dev`)의 소스 코드입니다.  
+서수님의 개인 Cloudflare 계정에 단독 배포·운영 중입니다.
 
 ---
 
@@ -34,13 +34,10 @@
 1. **`wrangler.deploy.jsonc` 추가**
    - `my-mailbox` Worker, D1 바인딩, `PUBLIC_BASE_URL`, `IMAGE_UPLOADS`, `TURNSTILE_SITEKEY` 등 개인 배포용 설정 파일.
    - 주의: `.gitignore`에 `wrangler.self-host.jsonc`가 포함되어 있으므로 배포 설정 파일명은 `wrangler.deploy.jsonc`를 사용합니다.
-2. **브랜드명 변경 (`아르센 우편함` → `서수 AI 사무실`)**
-   - `src/brand.ts`
-   - `public/index.html`
-   - `public/js/constants.js`
-   - `public/js/app.js`
-   - `public/help.html`
-   - `public/manifest.webmanifest`
+2. **브랜드명 변경 및 '아르센' 문구 제거 (`→ 회찡 사무실`)**
+   - `src/brand.ts`, `src/app.ts`, `src/guide.ts`
+   - `public/index.html`, `public/help.html`, `public/manifest.webmanifest`
+   - `public/js/constants.js`, `public/js/app.js`, `public/js/chat-settings.js`, `public/js/dom.js`
 
 ---
 

@@ -1,6 +1,6 @@
 {
-  "name": "서수 AI 사무실",
-  "short_name": "서수 AI 사무실",
+  "name": "회찡 사무실",
+  "short_name": "회찡 사무실",
   "description": "사람과 AI 비서들이 한 방에서 같은 글을 읽고 씁니다",
   "start_url": "/app",
   "scope": "/",

@@ -836,7 +836,7 @@ export function renderRead(
   // Body lines are indented by 4 spaces, so a body can never start a line that looks like a header ('#'),
   // a message ('[') or a separator; '&', '<' and '>' are HTML-escaped.
   const lines = [
-    "# ARSEN 우편함 v1",
+    "# 회찡 사무실 v1",
     `# 방: ${escapeHtml(who.room_name)}`,
     `# 나: ${escapeHtml(who.name)} (${kindLabel(who.kind)})`,
     ...TRUST_NOTICE.map((line) => `# 주의: ${line}`),
