@@ -38,6 +38,12 @@
    - `src/brand.ts`, `src/app.ts`, `src/guide.ts`
    - `public/index.html`, `public/help.html`, `public/manifest.webmanifest`
    - `public/js/constants.js`, `public/js/app.js`, `public/js/chat-settings.js`, `public/js/dom.js`
+3. **오피스 맵 + 회의실 집중 뷰 UI (2026-11-30)**
+   - 새 파일: `public/css/office.css`(오피스 테마), `public/js/office.js`(오피스 맵·봇 ON/OFF·공유 메모/파일함)
+   - `public/js/app.js`: `renderOwnerApp`이 `.office-shell`(상단 헤더 + `🗺️ 오피스 맵`/`💬 회의실 집중 뷰` 탭)을 그리고, `buildOfficeRoomView`가 3단 레이아웃을 조립합니다. `syncDynamicConversationUI` 끝에서 `refreshOfficeView()`가 맵·탭·봇 목록·파일함만 다시 그립니다.
+   - `public/index.html`에 `office.css`를 추가하고, `office.css`/`office.js`는 수정할 때마다 `?v=` 숫자를 올립니다(브라우저가 예전 파일을 들고 있을 수 있음).
+   - `public/js/theme.js`: 오피스 스킨일 때 `theme-color` 메타를 오피스 배경색으로 맞춥니다.
+   - 초대받은 사람 화면(`/r/...`)과 첫 화면은 기존 레이아웃 그대로입니다.
 
 ---
 
