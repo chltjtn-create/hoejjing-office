@@ -1785,3 +1785,19 @@
     transition: none;
   }
 }
+
+/* 내 말풍선 폭 축소·글자 끊김 방지 */
+:root[data-skin="office"] .msg-row.is-mine {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+:root[data-skin="office"] .msg-row.is-mine .msg-col {
+  max-width: min(36rem, 84%);
+}
+
+:root[data-skin="office"] .msg-bubble,
+:root[data-skin="office"] .msg-body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
