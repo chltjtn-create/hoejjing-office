@@ -7,11 +7,17 @@ import { STOP_MUTATIONS, spaceDailyWriteLimit } from "./budget";
 import { SENSITIVE } from "./policy";
 import { spaceLimit } from "./traffic";
 
-const MODEL = "gemini-3.5-flash-lite";
-const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
+];
+const endpointOf = (model: string) =>
+  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 export const BOT_NAME = "제미니";
-/** 이름을 부르는 표기: 제미니(요청한 이름), 제미나이(같은 비서의 표준 표기), gemini. */
-const MENTION = /제미니|제미나이|gemini/i;
+/** 이름을 부르는 표기: 제미니, 제미나이, 제미찡, gemini. */
+const MENTION = /제미니|제미나이|제미찡|gemini/i;
 const CONTEXT_LIMIT = 15;
 const REPLY_CHARS = 1800;
 const CALL_TIMEOUT_MS = 12_000;
@@ -124,30 +130,45 @@ function answerOf(payload: unknown): string | null {
   return text || null;
 }
 
-/** 429·5xx만 한 번 더 시도한다. 그 밖의 거절(400·403 등)과 시간 초과는 조용히 포기한다. */
-async function ask(key: string, turns: Turn[]): Promise<string | null> {
+/** 모델 목록을 순서대로 시도한다. 404/400/429/5xx 시 다음 모델로 자동 폴백한다. */
+async function ask(key: string, turns: Turn[]): Promise<{ text: string | null; error?: string }> {
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: SYSTEM }] },
     contents: turns.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] })),
     generationConfig: { maxOutputTokens: 1024 },
   });
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const response = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body,
-        signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
-      });
-      if (response.ok) return answerOf(await response.json());
-      await response.body?.cancel();
-      if (response.status !== 429 && response.status < 500) return null;
-    } catch {
-      // 시간 초과·네트워크 오류: 아래에서 한 번 더 시도한다.
+  let lastErr = "";
+  for (const model of MODELS) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const response = await fetch(endpointOf(model), {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body,
+          signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+        });
+        if (response.ok) {
+          const text = answerOf(await response.json());
+          if (text) return { text };
+          lastErr = `${model}: 빈 응답`;
+          break;
+        }
+        const errJson = await response.json().catch(() => null) as { error?: { message?: string } } | null;
+        const msg = (errJson?.error?.message || "").slice(0, 80);
+        lastErr = `HTTP ${response.status}${msg ? ` (${msg})` : ""}`;
+        // 키 자체가 무효(401/403)면 다른 모델도 같으므로 즉시 중단
+        if (response.status === 401 || response.status === 403) return { text: null, error: lastErr };
+        // 404/400이면 다음 모델로 바로 넘어간다
+        if (response.status === 404 || response.status === 400) break;
+        // 429·5xx는 한 번 더 시도한 뒤에도 실패하면 조용히 포기한다 (다른 모델로 연쇄 부하 방지)
+        if (attempt === 1) return { text: null };
+      } catch {
+        lastErr = "요청 시간 초과 또는 네트워크 오류";
+      }
+      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, RETRY_PAUSE_MS));
     }
-    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, RETRY_PAUSE_MS));
   }
-  return null;
+  return { text: null, error: lastErr || "응답 실패" };
 }
 
 /** 방에 남길 수 있는 본문으로 다듬는다. 제어 문자를 지우고 길이를 줄이며, 비밀값처럼 보이면 남기지 않는다. */
@@ -214,8 +235,8 @@ async function reply(env: Env, trigger: GeminiTrigger): Promise<void> {
   }
   // 상한을 넘으면 API를 부르기 전에 조용히 넘어간다.
   if (!(await claimHour(db, trigger.roomId, Math.floor(Date.now() / 1000)))) return;
-  const answer = await ask(key, turnsOf(await recentLines(db, trigger.roomId, trigger.messageId)));
-  const body = answer && cleanReply(answer);
+  const res = await ask(key, turnsOf(await recentLines(db, trigger.roomId, trigger.messageId)));
+  const body = res.text ? cleanReply(res.text) : (res.error ? `⚠️ 제미니 응답 실패: ${res.error}` : null);
   if (!body) return;
   await store(env, trigger, bot.id, body);
 }
