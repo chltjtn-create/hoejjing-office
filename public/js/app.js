@@ -74,7 +74,7 @@ import {
   renderHeaderSummary,
   renderOfficeFileList,
   renderOfficeMap,
-} from "./office.js?v=1";
+} from "./office.js?v=2";
 import { initTheme } from "./theme.js?v=2.3.0";
 import { createImagePicker, createImageViewer, formatImageBytes, postImage } from "./images.js?v=2.3.0";
 
