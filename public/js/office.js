@@ -11,6 +11,7 @@ import { applyTheme, getThemeMode, onThemeChange } from "./theme.js?v=2.3.0";
 
 const BOT_PREFIX = "hoejjing.office.v1.bots.";
 const MEMO_PREFIX = "hoejjing.office.v1.memo.";
+const LAST_ROOM_KEY = "hoejjing.office.v1.lastRoom";
 const MEMO_LIMIT = 500;
 
 function readJson(key, fallback) {
@@ -112,6 +113,23 @@ function saveMemos(roomId, list) {
 
 function newMemoId() {
   return `memo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+/** 마지막으로 열었던 회의실 (전체 새로 고침 뒤에도 이어서 열기) */
+export function readLastRoom() {
+  try {
+    return window.localStorage.getItem(LAST_ROOM_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function writeLastRoom(roomId) {
+  try {
+    if (roomId) window.localStorage.setItem(LAST_ROOM_KEY, roomId);
+  } catch {
+    /* 저장 실패는 무시한다. */
+  }
 }
 
 function addMemo(roomId, text) {

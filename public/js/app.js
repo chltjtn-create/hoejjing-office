@@ -74,7 +74,9 @@ import {
   renderHeaderSummary,
   renderOfficeFileList,
   renderOfficeMap,
-} from "./office.js?v=2";
+  readLastRoom,
+  writeLastRoom,
+} from "./office.js?v=3";
 import { initTheme } from "./theme.js?v=2.3.0";
 import { createImagePicker, createImageViewer, formatImageBytes, postImage } from "./images.js?v=2.3.0";
 
@@ -1024,7 +1026,8 @@ async function loadSpaceBootstrap() {
       if (accessible) state.appView = "room";
       if (!accessible) state.statusBanner = { kind: "warn", text: "이 방에 접근할 수 없습니다." };
     } else if (!currentRoom() && state.rooms.length > 0) {
-      state.currentRoomId = state.rooms[0].room_id;
+      const last = readLastRoom();
+      state.currentRoomId = state.rooms.some((r) => r.room_id === last) ? last : state.rooms[0].room_id;
     }
 
     for (const r of state.rooms) {
@@ -1066,6 +1069,7 @@ async function selectRoom(roomId, switchMobileToChat = true) {
   resetRoomView(roomId);
   state.appView = "room";
   state.botsSig = "";
+  writeLastRoom(roomId);
   window.history.replaceState(null, "", `/app/${encodeURIComponent(roomId)}/`);
   if (switchMobileToChat) state.mobilePane = "chat";
   state.statusBanner = null;
