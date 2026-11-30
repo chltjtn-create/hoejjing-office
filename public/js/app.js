@@ -2845,7 +2845,9 @@ function officeMapContext() {
   return {
     rooms: state.rooms,
     participantsByRoom: state.participantsByRoom,
+    loaded: Boolean(state.meInfo),
     avatarFor: profileWithAvatar,
+    renderStatus: (node) => renderStatusSlot(node),
     onEnterRoom: (roomId) => void selectRoom(roomId),
     onCreateRoom: (trigger) => triggerRoomCreate(trigger),
   };

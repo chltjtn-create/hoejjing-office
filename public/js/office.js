@@ -176,7 +176,8 @@ function clockNode() {
 }
 
 function ownerBadgeLabel(ownerName) {
-  const name = String(ownerName || "").trim().replace(/님$/, "");
+  const raw = String(ownerName || "").trim().replace(/님$/, "");
+  const name = /^공간\s*주인$/.test(raw) ? "서수" : raw;
   return name ? `${name}님 전용` : "전용 오피스";
 }
 
@@ -300,7 +301,10 @@ export function renderOfficeMap(root, ctx) {
   const keepScroll = root.scrollTop;
 
   clearNode(root);
+  const statusSlot = el("div", { id: "chat-status-slot", className: "status-slot" });
+  ctx.renderStatus?.(statusSlot);
   root.append(
+    statusSlot,
     el(
       "section",
       { className: "office-map-head" },
@@ -317,7 +321,7 @@ export function renderOfficeMap(root, ctx) {
   );
 
   if (!rooms.length) {
-    root.append(emptyOffice(onCreateRoom));
+    root.append(ctx.loaded ? emptyOffice(onCreateRoom) : loadingOffice());
   } else {
     root.append(buildFloor(rooms, ctx));
   }
@@ -359,8 +363,22 @@ function emptyOffice(onCreateRoom) {
   );
 }
 
+function loadingOffice() {
+  return el(
+    "section",
+    { className: "office-floor is-empty" },
+    el(
+      "div",
+      { className: "office-empty-office" },
+      el("span", { className: "office-empty-icon", "aria-hidden": "true" }, icon("building")),
+      el("h3", { text: "사무실을 열고 있어요" }),
+      el("p", { text: "방과 비서 목록을 불러오는 중입니다." }),
+    ),
+  );
+}
+
 function buildFloor(rooms, ctx) {
-  const floor = el("div", { className: "office-floor", dataset: { zones: String(Math.min(rooms.length, 4)) } });
+  const floor = el("div", { className: "office-floor", dataset: { zones: String(rooms.length) } });
   for (const room of rooms) floor.append(buildZone(room, ctx));
   floor.append(
     el(
@@ -512,6 +530,7 @@ function buildLiveList(rooms, onEnterRoom) {
    ========================================================================= */
 export function buildOfficeBotsPanel(ctx) {
   const { participants = [], membersNode = null } = ctx;
+  const bots = participants.filter(isBot);
   const listNode = el("div", { className: "office-bot-list", id: "office-bot-list" });
   renderBotList(listNode, ctx);
 
@@ -538,28 +557,41 @@ export function buildOfficeBotsPanel(ctx) {
       ),
     ),
     listNode,
-    el(
-      "div",
-      { className: "office-panel-foot" },
-      el(
-        "button",
-        {
-          type: "button",
-          className: "office-add-btn",
-          onClick: (event) => ctx.onAddParticipant?.(event.currentTarget),
-        },
-        icon("plus", "icon-sm"),
-        "비서 초대",
-      ),
-      membersNode
-        ? el(
-            "details",
-            { className: "office-members" },
-            el("summary", { text: `참가자 전체 보기 (${participants.length})` }),
-            membersNode,
-          )
-        : null,
-    ),
+    bots.length
+      ? el(
+          "div",
+          { className: "office-panel-foot" },
+          el(
+            "button",
+            {
+              type: "button",
+              className: "office-add-btn",
+              onClick: (event) => ctx.onAddParticipant?.(event.currentTarget),
+            },
+            icon("plus", "icon-sm"),
+            "비서 초대",
+          ),
+          membersNode
+            ? el(
+                "details",
+                { className: "office-members" },
+                el("summary", { text: `참가자 전체 보기 (${participants.length})` }),
+                membersNode,
+              )
+            : null,
+        )
+      : el(
+          "div",
+          { className: "office-panel-foot" },
+          membersNode
+            ? el(
+                "details",
+                { className: "office-members" },
+                el("summary", { text: `참가자 전체 보기 (${participants.length})` }),
+                membersNode,
+              )
+            : null,
+        ),
   );
 }
 
