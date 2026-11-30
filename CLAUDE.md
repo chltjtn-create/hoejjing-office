@@ -53,6 +53,12 @@
    - 방마다 시간당 30번 상한(`rate_hits`의 `gemini_reply`), 비밀값으로 보이는 본문은 모델에 보내지 않고 가리며, 답이 비밀값처럼 보이면 남기지 않습니다.
    - `test/gemini.test.ts` — 자리 생성·답장 저장·미호출·오류·폐기·중복·상한·POST 경로 검증.
 
+5. **@멘션 자동완성 (2026-11-30)**
+   - 새 파일: `public/js/mentions.js` — 입력창 커서 앞이 `@`/`@검색어`일 때 방의 활성 참가자(폐기·나 제외)를 입력창 위 목록으로 띄우고, 고르면 `@이름 `으로 치환한다. 위·아래 키 이동, Enter·Tab 선택(한글 조합 `isComposing` 중에는 가로채지 않음), Escape 닫기, 터치·마우스는 `pointerdown`에서 기본 동작을 막아 입력창 포커스·키보드를 유지한다.
+   - 순수 함수 `mentionQueryAt`·`mentionCandidates`·`applyMention`을 내보내므로 서버·UI 없이 단위 확인이 가능하다.
+   - `public/js/app.js` `buildComposer`: `composerPicker.refresh()`에 `mention.refresh()` 추가, 전송 성공 시 `mention.close()`, `.composer-row` 끝에 `mention.node` 배치.
+   - `public/css/office.css`: `.composer-row{position:relative}` + `.mention-popup`·`.mention-item`(모바일 48px 터치 높이, `max-height` 제한). `index.html`의 `office.css` 버전을 올려 캐시를 피한다.
+
 ---
 
 ## 3. 앞으로 수정·업데이트 시 작업 규칙

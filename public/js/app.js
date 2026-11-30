@@ -77,6 +77,7 @@ import {
   readLastRoom,
   writeLastRoom,
 } from "./office.js?v=3";
+import { createMentionAutocomplete } from "./mentions.js?v=1";
 import { initTheme } from "./theme.js?v=2.3.0";
 import { createImagePicker, createImageViewer, formatImageBytes, postImage } from "./images.js?v=2.3.0";
 
@@ -2154,6 +2155,14 @@ function buildComposer({ isGuest }) {
     icon("send", "icon-sm"),
   );
 
+  // @멘션 자동완성: 방의 활성 참가자(폐기 제외, 나 제외)를 입력창 위에 띄운다.
+  const mention = createMentionAutocomplete(textarea, {
+    candidates: () => currentParticipants().map(profileWithAvatar),
+    selfId: () => (isGuest
+      ? state.guestMeta.meId
+      : currentParticipants().find((p) => p.is_owner)?.participant_id ?? ""),
+  });
+
   let sending = false, failed = false;
   const session = state.sessionGen;
   const roomView = state.roomGen;
@@ -2166,7 +2175,7 @@ function buildComposer({ isGuest }) {
     setDraft: (value) => { state.imageDraft = value; },
     changed: () => syncInputState(),
   });
-  composerPicker = { refresh: () => { imagePicker.refresh(); syncSendButton(); } };
+  composerPicker = { refresh: () => { imagePicker.refresh(); syncSendButton(); mention.refresh(); } };
   function syncSendButton() {
     const hasImage = state.imageUploads && Boolean(state.imageDraft);
     sendBtn.disabled = sending || imagePicker.working || (!textarea.value.trim() && !hasImage) ||
@@ -2255,6 +2264,7 @@ function buildComposer({ isGuest }) {
           });
           if (generation !== state.sessionGen || view !== state.roomGen) return;
           imagePicker.clear();
+          mention.close();
           textarea.value = "";
           textarea.rows = 1;
           state.replyTo = null;
@@ -2283,7 +2293,7 @@ function buildComposer({ isGuest }) {
     el("div", { id: "composer-reply-bar", className: "reply-bar", hidden: true }),
     imagePicker.bar,
     el("div", { className: "composer-row", role: "group", "aria-label": "메시지 작성" },
-      ...imagePicker.buttons, relayBtn, textarea, sendBtn),
+      ...imagePicker.buttons, relayBtn, textarea, sendBtn, mention.node),
     shortcutHint,
     imagePicker.status,
     feedback,
