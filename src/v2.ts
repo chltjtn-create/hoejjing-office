@@ -38,6 +38,7 @@ import { avatarFields, readAvatars } from "./avatars";
 import { requireSql, refusal } from "./transaction";
 import { spaceLimit, spaceRateError, spaceReadHeadroom, takeParticipantRead, takeSpaceLimit, type SpaceReadUsage } from "./traffic";
 import { imageUsageArgs, imageUsageLimits, imageUsageSql, imageUploadsOn, loadImage } from "./images";
+import { queueGeminiReply } from "./gemini";
 
 export async function serveAsset(request: Request, env: Env, url: URL) {
   // Credentials belong only on the API. Never forward headers, search or fragments to asset storage.
@@ -190,7 +191,7 @@ async function messageActor(request: Request, env: Env, room: string, space?: Sp
   return who;
 }
 
-async function messages(request: Request, env: Env, url: URL, room: string, body: Body, space?: Space) {
+async function messages(request: Request, env: Env, url: URL, room: string, body: Body, space?: Space, ctx?: ExecutionContext) {
   const who = await messageActor(request, env, room, space);
   if (request.method === "GET") {
     const latest = url.searchParams.get("latest");
@@ -230,6 +231,9 @@ async function messages(request: Request, env: Env, url: URL, room: string, body
     false,
     body.relayed_for,
   );
+  if (who.kind === "human" && who.space_id && typeof body.text === "string") {
+    queueGeminiReply(ctx, env, { roomId: who.room_id, spaceId: who.space_id, messageId: id, text: body.text });
+  }
   return json({ ok: true, id });
 }
 
@@ -604,7 +608,7 @@ async function members(
   });
 }
 
-export async function api(request: Request, env: Env, url: URL) {
+export async function api(request: Request, env: Env, url: URL, ctx?: ExecutionContext) {
   if (isPreviewBot(request.headers)) throw new Refused("forbidden");
   const memberKey = request.headers.has("x-mailbox-key");
   const bearer = request.headers.has("authorization");
@@ -650,7 +654,7 @@ export async function api(request: Request, env: Env, url: URL) {
     return loadImage(db, guards, room, imageMessageId(tail[0]), retentionCutoff(who.retention_days, nowSeconds()));
   }
   if (messageRoute)
-    return messages(request, env, url, room, body, space);
+    return messages(request, env, url, room, body, space, ctx);
   if (!space && memberKey && root === "rooms" && room && ["export", "avatars", "participants"].includes(part) &&
       method === "GET" && !tail.length) {
     const who = await authenticate(env, request, room, request.headers.get("x-mailbox-key"), "read", false, readCost);

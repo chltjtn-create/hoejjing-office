@@ -326,7 +326,7 @@ describe("reading", () => {
     const bot = await member(roomId, "부이1");
     const first = ((await (await post(roomId, human.key, { text: "안녕\n둘째 줄" })).json()) as { id: number }).id;
     const text = await (await read(roomId, bot.key)).text();
-    expect(text.startsWith("# ARSEN 우편함 v1\n# 방: 가족방\n# 나: 부이1 (비서)\n")).toBe(true);
+    expect(text.startsWith("# 회찡 사무실 v1\n# 방: 가족방\n# 나: 부이1 (비서)\n")).toBe(true);
     expect(text).toMatch(/^# 보내기 확인값: amt_[A-Za-z0-9_-]+$/m);
     expect(text).toMatch(/^# 쓰기 안내: .*\/read.*\/send.*k.*c=확인값.*text=/m);
     expect(text).toContain(`# 확인값은 ${TICKET_SECONDS / 60}분 안에 한 번 쓰며`);

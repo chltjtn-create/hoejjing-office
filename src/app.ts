@@ -10,6 +10,7 @@ import { reusableTicket, verifyReusableTicket } from "./send-confirmation";
 import { requireSql, refusal } from "./transaction";
 import { rejectRecentlyDenied, rememberDenied } from "./auth-window";
 import { api, apiError, serveAsset } from "./v2";
+import { queueGeminiReply } from "./gemini";
 import { recordKeyIssuance } from "./key-issuance";
 import { assistantText, humanLink, manualGuide } from "./guide";
 import { cleanName, cleanText, isPreviewBot, LIMITS, Refused } from "./policy";
@@ -34,6 +35,8 @@ export interface Env extends ImageSettings {
   TURNSTILE_SITEKEY?: string;
   TURNSTILE_SECRET?: string;
   SOURCE_HASH_KEY?: string;
+  /** Gemini API key for the server-side @제미니 bot (a Worker secret). Unset = the bot stays completely off. */
+  GEMINI_API_KEY?: string;
   /** Owner keys (a Worker secret), comma-separated. Each entry is `<sha256 hex>` (the default owner) or
    * `<owner-id>:<sha256 hex>`. The owner id, not the key, owns rooms, so a key can be rotated by replacing
    * only its hash. Unset = admin API closed. */
@@ -922,7 +925,9 @@ async function participantImage(request: Request, env: Env, url: URL, room: stri
 }
 
 // ---- participant routes -----------------------------------------------------------------------------
-async function participantRoute(request: Request, env: Env, url: URL, roomId: string, action: string) {
+async function participantRoute(
+  request: Request, env: Env, url: URL, roomId: string, action: string, ctx?: ExecutionContext,
+) {
   const q = url.searchParams;
   if (action === "read" && request.method === "GET") {
     try {
@@ -970,7 +975,11 @@ async function participantRoute(request: Request, env: Env, url: URL, roomId: st
     try {
       if (q.has("image_base64") || q.has("image_type")) throw new Refused("image_unsupported");
       const who = await authenticate(env, request, roomId, keyFrom(request, url), "send");
-      const id = await sendMessage(env, who, q.get("text"), q.get("reply_to"), q.get("c"), true);
+      const text = q.get("text");
+      const id = await sendMessage(env, who, text, q.get("reply_to"), q.get("c"), true);
+      if (who.kind === "human" && who.space_id && typeof text === "string") {
+        queueGeminiReply(ctx, env, { roomId: who.room_id, spaceId: who.space_id, messageId: id, text });
+      }
       return plain(`ok: ${id}\n`);
     } catch (e) {
       if (e instanceof DailyCapacity) throw e;
@@ -995,6 +1004,9 @@ async function participantRoute(request: Request, env: Env, url: URL, roomId: st
         throw new Refused("image_unsupported");
       const id = await sendMessage(env, who, data.text, data.reply_to, null, false, null,
         image ? () => inspectImage(data.image_type, decodeImageBase64(data.image_base64, maximum), maximum, maximumEdge) : undefined);
+      if (who.kind === "human" && who.space_id && typeof data.text === "string") {
+        queueGeminiReply(ctx, env, { roomId: who.room_id, spaceId: who.space_id, messageId: id, text: data.text });
+      }
       return json({ ok: true, id });
     } catch (e) {
       if (e instanceof DailyCapacity || e instanceof ImageLimit ||
@@ -1180,7 +1192,7 @@ export function purge(env: Env): Promise<number> {
 }
 
 // ---- entry ---------------------------------------------------------------------------------------------
-async function handleRequest(request: Request, env: Env, url: URL): Promise<Response> {
+async function handleRequest(request: Request, env: Env, url: URL, ctx?: ExecutionContext): Promise<Response> {
   const isApi = url.pathname.startsWith("/api/");
   const parts = url.pathname.split("/").filter(Boolean);
   const participantPath = parts.length === 3 && parts[0] === "r";
@@ -1196,7 +1208,7 @@ async function handleRequest(request: Request, env: Env, url: URL): Promise<Resp
         url.pathname.endsWith("/revoke") || url.pathname.endsWith("/revoke-all");
       if (mutation && !credentialRepair) await requireCapacity(env.DB, STOP_MUTATIONS);
     }
-    if (isApi) return await api(request, env, url);
+    if (isApi) return await api(request, env, url, ctx);
     if (url.pathname === "/healthz" && request.method === "GET") {
       // the operator's check after a deploy, rollback or restore: a bad KEY_EPOCH is reported here
       try {
@@ -1215,7 +1227,7 @@ async function handleRequest(request: Request, env: Env, url: URL): Promise<Resp
         return error("not_found", false);
       }
       if (parts[2] === "image") return await participantImage(request, env, url, roomId, parts[3]);
-      return await participantRoute(request, env, url, roomId, parts[2]);
+      return await participantRoute(request, env, url, roomId, parts[2], ctx);
     }
     if (parts[0] === "admin") return await adminRoute(request, env, url, parts);
     if (env.ASSETS && ["GET", "HEAD"].includes(request.method)) return await serveAsset(request, env, url);
@@ -1250,7 +1262,7 @@ async function handleRequest(request: Request, env: Env, url: URL): Promise<Resp
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const secureOrigin = `https://${url.host}`;
     const publicHost = env.PUBLIC_BASE_URL?.replace(/\/$/, "") === secureOrigin;
@@ -1261,7 +1273,7 @@ export default {
         status: 308, headers: { ...SECURITY_HEADERS, location: secureOrigin + url.pathname },
       });
     }
-    const response = await handleRequest(request, env, url);
+    const response = await handleRequest(request, env, url, ctx);
     if (publicHost && url.protocol === "https:") response.headers.set("strict-transport-security", "max-age=15552000");
     return response;
   },

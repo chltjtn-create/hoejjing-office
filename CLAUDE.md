@@ -22,6 +22,7 @@
 - **Turnstile & Worker 시크릿**:
   - `TURNSTILE_SITEKEY`: `0x4AAAAAAGZg8WFmYc1_Z3Ri` (`wrangler.deploy.jsonc`에 설정)
   - `TURNSTILE_SECRET`, `SOURCE_HASH_KEY`: Cloudflare Worker 런타임 시크릿으로 등록 완료 (저장소에 포함하지 않음)
+  - `GEMINI_API_KEY`: 서버 제미니 비서가 쓰는 Gemini API 열쇠. **아직 등록하지 않아도 된다** — 없으면 제미니가 조용히 꺼진 채 나머지 기능이 그대로 동작한다. 등록하면 바로 켜진다.
 - **기타 설정 (`wrangler.deploy.jsonc`)**:
   - `IMAGE_UPLOADS`: `"on"`
   - `SIGNUP_OPEN`: `"invite"`
@@ -44,6 +45,13 @@
    - `public/index.html`에 `office.css`를 추가하고, `office.css`/`office.js`는 수정할 때마다 `?v=` 숫자를 올립니다(브라우저가 예전 파일을 들고 있을 수 있음).
    - `public/js/theme.js`: 오피스 스킨일 때 `theme-color` 메타를 오피스 배경색으로 맞춥니다.
    - 초대받은 사람 화면(`/r/...`)과 첫 화면은 기존 레이아웃 그대로입니다.
+4. **서버 제미나이 비서 (2026-11-30)**
+   - 새 파일: `src/gemini.ts` — 사람이 쓴 글에 `제미니`·`제미나이`·`gemini`가 들어 있으면(또는 그 글 자체가 그 비서에게 온 질문이면) `gemini-3.5-flash-lite`의 `generateContent`를 호출해 답을 만들고, `messages`에 `reply_to`로 남깁니다.
+   - 트리거는 `src/app.ts`의 참가자 `send`(GET/POST)와 `src/v2.ts`의 `POST /api/rooms/:id/messages`에서 사람(`kind='human'`) 글에만 걸립니다. `ctx.waitUntil`로 실행해 글 전송 응답은 늦지 않습니다.
+   - 방에 제미니 비서 자리가 없으면 서버가 `kind='assistant', ai_type='gemini'` 참가자(`제미니`)를 만듭니다(참가자 수 한도·이름 중복은 그대로 지킴). 폐기한 자리로는 답하지 않습니다.
+   - 열쇠는 시크릿 `GEMINI_API_KEY`(헤더 `x-goog-api-key`)로만 쓰고 코드·DB·로그·문서에 남기지 않습니다. 없으면 완전히 꺼집니다. 429·5xx만 한 번 더 시도하고, 실패하면 아무 것도 남기지 않습니다.
+   - 방마다 시간당 30번 상한(`rate_hits`의 `gemini_reply`), 비밀값으로 보이는 본문은 모델에 보내지 않고 가리며, 답이 비밀값처럼 보이면 남기지 않습니다.
+   - `test/gemini.test.ts` — 자리 생성·답장 저장·미호출·오류·폐기·중복·상한·POST 경로 검증.
 
 ---
 
