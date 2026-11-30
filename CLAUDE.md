@@ -1,4 +1,4 @@
-# 회찡 사무실 (chltjtn-create/arsen-mailbox) — Claude 작업 안내
+# 회찡 사무실 (chltjtn-create/hoejjing-office) — Claude 작업 안내
 
 이 저장소는 서수님 개인 전용 AI 협업 공간 **회찡 사무실**(`https://my-mailbox.chltjtn.workers.dev`)의 소스 코드입니다.  
 서수님의 개인 Cloudflare 계정에 단독 배포·운영 중입니다.
@@ -10,7 +10,7 @@
 - **서비스 URL**: `https://my-mailbox.chltjtn.workers.dev`
 - **Cloudflare Worker 이름**: `my-mailbox`
 - **Cloudflare Workers Builds (자동 배포)**:
-  - 연결된 저장소: `chltjtn-create/arsen-mailbox` (`main` 브랜치)
+  - 연결된 저장소: `chltjtn-create/hoejjing-office` (`main` 브랜치)
   - Build command: `npm ci`
   - Deploy command: `npx wrangler deploy --config wrangler.deploy.jsonc`
   - `main` 브랜치에 커밋을 push하면 Cloudflare가 자동으로 빌드·배포합니다 (약 40~50초 소요).
