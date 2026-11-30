@@ -172,6 +172,25 @@ const ICON_PATHS = {
     ["circle", { cx: 14.5, cy: 12.5, r: 0.9, fill: "currentColor" }],
     ["path", { d: "M9.5 15.5C10.5 16.3 13.5 16.3 14.5 15.5" }],
   ],
+  // 오피스 UI 전용 아이콘(상단 건물 표식·테마 전환)
+  building: [
+    ["rect", { x: 4, y: 4, width: 10, height: 16, rx: 2 }],
+    ["path", { d: "M14 9H19C19.6 9 20 9.4 20 10V20H14" }],
+    ["path", { d: "M4 20H21" }],
+    ["path", { d: "M7.5 8H10.5M7.5 12H10.5M7.5 16H10.5" }],
+    ["path", { d: "M16.5 12.5H17.5M16.5 16.5H17.5" }],
+  ],
+  note: [
+    ["rect", { x: 4.5, y: 3.5, width: 15, height: 17, rx: 3 }],
+    ["path", { d: "M8.5 8.5H15.5M8.5 12H15.5M8.5 15.5H12.5" }],
+  ],
+  moon: [
+    ["path", { d: "M20 14.7A8.5 8.5 0 0 1 9.3 4A8.6 8.6 0 1 0 20 14.7Z" }],
+  ],
+  sun: [
+    ["circle", { cx: 12, cy: 12, r: 4 }],
+    ["path", { d: "M12 2.5V5M12 19V21.5M2.5 12H5M19 12H21.5M5.2 5.2L7 7M17 17L18.8 18.8M18.8 5.2L17 7M7 17L5.2 18.8" }],
+  ],
 };
 
 export function icon(name, extraClass = "") {

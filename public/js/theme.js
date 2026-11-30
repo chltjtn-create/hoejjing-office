@@ -24,7 +24,9 @@ function effectiveDark(mode) {
 function syncMetaThemeColor(mode) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", effectiveDark(mode) ? "#15171A" : "#2F5D62");
+    const office = document.documentElement.dataset.skin === "office";
+    const dark = effectiveDark(mode);
+    meta.setAttribute("content", office ? (dark ? "#14100d" : "#f6efe3") : dark ? "#15171A" : "#2F5D62");
   }
 }
 

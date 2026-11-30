@@ -1,0 +1,1662 @@
+/* =========================================================================
+   회찡 사무실 — 오피스 맵 · 회의실 집중 뷰 테마
+   - 따뜻한 다크 브라운/차콜 바탕에 골드·샌드 포인트(레퍼런스 이미지 톤)
+   - :root[data-skin="office"]일 때만 적용되므로 첫 화면·초대 화면은 기존 테마 그대로
+   - 밝게/어둡게/시스템 전환 모두에서 읽기 좋은 대비를 유지한다
+   ========================================================================= */
+
+:root[data-skin="office"] {
+  color-scheme: light;
+
+  --bg: #f4ece0;
+  --surface: #fbf5ea;
+  --surface-subtle: #efe3d2;
+  --line: #e4d5c1;
+  --line-strong: #ceb899;
+  --text: #2b2118;
+  --muted: #7b6a58;
+  --accent: #a5762f;
+  --accent-hover: #8d6325;
+  --accent-soft: #f2e2c7;
+  --accent-ink: #fffaf1;
+  --warn: #8b5a2b;
+  --warn-soft: #f6e8d4;
+  --danger: #9a4436;
+  --danger-soft: #f6e0d9;
+  --focus-ring: 0 0 0 3px rgba(165, 118, 47, 0.25);
+  --shadow-float: 0 16px 36px rgba(58, 40, 22, 0.18);
+
+  /* 오피스 전용 색 */
+  --of-gold: #a5762f;
+  --of-gold-strong: #c18d3c;
+  --of-gold-soft: rgba(193, 141, 60, 0.14);
+  --of-gold-line: rgba(165, 118, 47, 0.28);
+  --of-gold-ink: #2b2118;
+  --of-on: #5f8a4f;
+  --of-on-glow: rgba(95, 138, 79, 0.35);
+  --of-floor-1: #efe0ca;
+  --of-floor-2: #e9d7be;
+  --of-floor-inner: rgba(255, 255, 255, 0.55);
+  --of-zone: linear-gradient(180deg, #fffaf1 0%, #f9f0e1 100%);
+  --of-zone-border: rgba(165, 118, 47, 0.22);
+  --of-screen: linear-gradient(160deg, #f2e3cb, #e6d2b4);
+  --of-screen-line: rgba(165, 118, 47, 0.5);
+  --of-glass: rgba(255, 250, 241, 0.72);
+  --of-glass-line: rgba(165, 118, 47, 0.18);
+  --of-panel-shadow: 0 8px 22px rgba(90, 62, 32, 0.1);
+}
+
+:root[data-skin="office"][data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #14100d;
+  --surface: #1c1613;
+  --surface-subtle: #241c17;
+  --line: #342820;
+  --line-strong: #4b3a2c;
+  --text: #f2e6d6;
+  --muted: #b3a08c;
+  --accent: #e9c48c;
+  --accent-hover: #f3d5a5;
+  --accent-soft: #2b2119;
+  --accent-ink: #241a12;
+  --warn: #e0b07a;
+  --warn-soft: #2c2118;
+  --danger: #e39a8f;
+  --danger-soft: #31201d;
+  --focus-ring: 0 0 0 3px rgba(233, 196, 140, 0.3);
+  --shadow-float: 0 20px 44px rgba(0, 0, 0, 0.5);
+
+  --of-gold: #e9c48c;
+  --of-gold-strong: #f3d5a5;
+  --of-gold-soft: rgba(233, 196, 140, 0.13);
+  --of-gold-line: rgba(233, 196, 140, 0.3);
+  --of-gold-ink: #2a1e13;
+  --of-on: #9fce86;
+  --of-on-glow: rgba(159, 206, 134, 0.45);
+  --of-floor-1: #2b2119;
+  --of-floor-2: #241b14;
+  --of-floor-inner: rgba(0, 0, 0, 0.35);
+  --of-zone: linear-gradient(180deg, rgba(41, 32, 25, 0.95) 0%, rgba(30, 23, 18, 0.95) 100%);
+  --of-zone-border: rgba(233, 196, 140, 0.18);
+  --of-screen: linear-gradient(160deg, #4a3a29, #2c2219);
+  --of-screen-line: rgba(233, 196, 140, 0.55);
+  --of-glass: rgba(28, 22, 18, 0.72);
+  --of-glass-line: rgba(233, 196, 140, 0.16);
+  --of-panel-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+
+  /* 어두운 바탕 위 참가자 이름 색 (기존 다크 팔레트와 동일) */
+  --kind-human-name: #a5b8ca;
+  --kind-claude-name: #d4ae92;
+  --kind-chatgpt-name: #94c2aa;
+  --kind-gemini-name: #b2aedd;
+  --kind-pickle-name: #b8c588;
+  --kind-hark-name: #dba396;
+  --kind-vooy-name: #de9e9e;
+  --kind-cue-name: #8ec4be;
+  --kind-keyring-name: #d6bc86;
+  --kind-muse-name: #9eb5d8;
+  --kind-instinct-name: #c2a6d6;
+  --kind-other-name: #b8b2ab;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="office"]:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #14100d;
+    --surface: #1c1613;
+    --surface-subtle: #241c17;
+    --line: #342820;
+    --line-strong: #4b3a2c;
+    --text: #f2e6d6;
+    --muted: #b3a08c;
+    --accent: #e9c48c;
+    --accent-hover: #f3d5a5;
+    --accent-soft: #2b2119;
+    --accent-ink: #241a12;
+    --warn: #e0b07a;
+    --warn-soft: #2c2118;
+    --danger: #e39a8f;
+    --danger-soft: #31201d;
+    --focus-ring: 0 0 0 3px rgba(233, 196, 140, 0.3);
+    --shadow-float: 0 20px 44px rgba(0, 0, 0, 0.5);
+
+    --of-gold: #e9c48c;
+    --of-gold-strong: #f3d5a5;
+    --of-gold-soft: rgba(233, 196, 140, 0.13);
+    --of-gold-line: rgba(233, 196, 140, 0.3);
+    --of-gold-ink: #2a1e13;
+    --of-on: #9fce86;
+    --of-on-glow: rgba(159, 206, 134, 0.45);
+    --of-floor-1: #2b2119;
+    --of-floor-2: #241b14;
+    --of-floor-inner: rgba(0, 0, 0, 0.35);
+    --of-zone: linear-gradient(180deg, rgba(41, 32, 25, 0.95) 0%, rgba(30, 23, 18, 0.95) 100%);
+    --of-zone-border: rgba(233, 196, 140, 0.18);
+    --of-screen: linear-gradient(160deg, #4a3a29, #2c2219);
+    --of-screen-line: rgba(233, 196, 140, 0.55);
+    --of-glass: rgba(28, 22, 18, 0.72);
+    --of-glass-line: rgba(233, 196, 140, 0.16);
+    --of-panel-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+
+    --kind-human-name: #a5b8ca;
+    --kind-claude-name: #d4ae92;
+    --kind-chatgpt-name: #94c2aa;
+    --kind-gemini-name: #b2aedd;
+    --kind-pickle-name: #b8c588;
+    --kind-hark-name: #dba396;
+    --kind-vooy-name: #de9e9e;
+    --kind-cue-name: #8ec4be;
+    --kind-keyring-name: #d6bc86;
+    --kind-muse-name: #9eb5d8;
+    --kind-instinct-name: #c2a6d6;
+    --kind-other-name: #b8b2ab;
+  }
+}
+
+/* =========================================================================
+   껍데기
+   ========================================================================= */
+.office-shell {
+  height: 100dvh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120% 60% at 50% -10%, var(--of-gold-soft), transparent 62%),
+    var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.office-shell > .settings-pane {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---- 상단 오피스 헤더 ---- */
+.office-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 10px max(var(--sp-4), env(safe-area-inset-left)) 10px max(var(--sp-4), env(safe-area-inset-left));
+  border-bottom: 1px solid var(--line);
+  background: var(--of-glass);
+  backdrop-filter: blur(14px);
+}
+
+.office-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.office-mark {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  color: var(--of-gold);
+  border: 1px solid var(--of-gold-line);
+  background:
+    radial-gradient(90% 90% at 30% 20%, var(--of-gold-soft), transparent 70%),
+    var(--surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.office-mark .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.office-brand-text {
+  min-width: 0;
+}
+
+.office-brand-name {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.office-brand-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.office-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--of-on);
+  box-shadow: 0 0 6px var(--of-on-glow);
+}
+
+.office-owner-badge {
+  padding: 1px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--of-gold-line);
+  color: var(--of-gold);
+  font-weight: 600;
+}
+
+.office-mode-chip {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--of-gold-soft);
+  color: var(--of-gold);
+  font-weight: 600;
+}
+
+.office-topbar-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.office-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.office-avatar-stack {
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+}
+
+.office-stack-avatar {
+  width: 26px;
+  height: 26px;
+  margin-left: -8px;
+  border: 2px solid var(--bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.office-stack-more,
+.office-stack-empty {
+  margin-left: 2px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.office-on-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.office-on-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--of-on);
+  box-shadow: 0 0 7px var(--of-on-glow);
+}
+
+.office-icon-btn {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.office-icon-btn:hover {
+  border-color: var(--of-gold-line);
+  color: var(--of-gold);
+}
+
+.office-icon-btn-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+
+.office-theme-btn[data-theme-on="dark"] {
+  color: var(--of-gold);
+  border-color: var(--of-gold-line);
+}
+
+/* ---- 뷰 전환 탭 ---- */
+.office-tabs {
+  flex: 0 0 auto;
+  padding: 10px max(var(--sp-4), env(safe-area-inset-left));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.office-tabs-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.office-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.office-tab:hover {
+  color: var(--text);
+}
+
+.office-tab.is-active {
+  background: linear-gradient(180deg, var(--of-gold-strong), var(--of-gold));
+  color: var(--of-gold-ink);
+  box-shadow: 0 6px 18px rgba(165, 118, 47, 0.28);
+}
+
+:root[data-skin="office"][data-theme="dark"] .office-tab.is-active,
+:root[data-skin="office"]:not([data-theme="light"]) .office-tab.is-active {
+  background: linear-gradient(180deg, #f4d9ab, #e6bd83);
+}
+
+.office-tab-emoji {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* =========================================================================
+   오피스 맵
+   ========================================================================= */
+.office-view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-5) max(var(--sp-4), env(safe-area-inset-left)) var(--sp-10);
+  -webkit-overflow-scrolling: touch;
+}
+
+.office-map-head {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.office-map-title {
+  margin: 0;
+  font-size: var(--fs-22);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.office-map-sub {
+  margin: 6px 0 0;
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+.office-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--sp-3);
+}
+
+.office-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.office-floor {
+  position: relative;
+  max-width: 1180px;
+  margin: var(--sp-4) auto 0;
+  padding: var(--sp-4);
+  border-radius: 24px;
+  border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(120% 70% at 50% 0%, var(--of-gold-soft), transparent 62%),
+    repeating-linear-gradient(90deg, var(--of-floor-1) 0 34px, var(--of-floor-2) 34px 68px);
+  box-shadow: inset 0 0 70px var(--of-floor-inner), var(--of-panel-shadow);
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.office-floor.is-empty {
+  display: block;
+}
+
+.office-floor-legend {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 2px 0;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.office-legend-pill {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--of-gold-line);
+  color: var(--of-gold);
+  font-weight: 600;
+}
+
+.office-empty-office {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: var(--sp-10) var(--sp-4);
+  text-align: center;
+}
+
+.office-empty-office h3 {
+  margin: 6px 0 0;
+  font-size: var(--fs-18);
+}
+
+.office-empty-office p {
+  margin: 0 0 var(--sp-2);
+  color: var(--muted);
+  font-size: var(--fs-13);
+  max-width: 42ch;
+}
+
+.office-empty-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  color: var(--of-gold);
+  border: 1px dashed var(--of-gold-line);
+  background: var(--of-gold-soft);
+}
+
+/* ---- 방(존) 카드: 참여 AI 수만큼 책상이 생긴다 ---- */
+.office-zone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: 18px;
+  border: 1px solid var(--of-zone-border);
+  background: var(--of-zone);
+  box-shadow: var(--of-panel-shadow);
+  min-width: 0;
+}
+
+.office-zone-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.office-zone-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--of-gold);
+  background: var(--of-gold-soft);
+  border: 1px solid var(--of-gold-line);
+}
+
+.office-zone-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.office-zone-titles {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.office-zone-name {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-15);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.office-zone-unread {
+  flex: 0 0 auto;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--of-gold);
+  color: var(--of-gold-ink);
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 16px;
+}
+
+.office-zone-meta {
+  font-size: var(--fs-12);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.office-zone-enter {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--of-gold-line);
+  background: transparent;
+  color: var(--of-gold);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.office-zone-enter:hover {
+  background: var(--of-gold-soft);
+}
+
+.office-desks {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px dashed var(--of-zone-border);
+  background:
+    radial-gradient(90% 120% at 50% 0%, var(--of-gold-soft), transparent 70%),
+    rgba(0, 0, 0, 0.06);
+}
+
+:root[data-skin="office"][data-theme="light"] .office-desks,
+:root[data-skin="office"]:not([data-theme="dark"]) .office-desks {
+  background:
+    radial-gradient(90% 120% at 50% 0%, var(--of-gold-soft), transparent 70%),
+    rgba(255, 255, 255, 0.35);
+}
+
+.office-desk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 9px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent);
+  color: var(--text);
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.office-desk:hover {
+  border-color: var(--of-gold-line);
+  transform: translateY(-1px);
+}
+
+.office-desk:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.office-desk.is-on {
+  border-color: var(--of-gold-line);
+}
+
+.office-desk.is-off {
+  opacity: 0.72;
+}
+
+.office-desk-screen {
+  width: 62px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--of-screen);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.12);
+}
+
+.office-desk.is-on .office-desk-screen {
+  box-shadow: 0 0 16px rgba(233, 196, 140, 0.18), inset 0 -6px 10px rgba(0, 0, 0, 0.18);
+}
+
+.office-desk-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--of-screen-line);
+  opacity: 0.85;
+}
+
+.office-desk-bar:nth-child(2) {
+  width: 72%;
+  opacity: 0.6;
+}
+
+.office-desk-bar:nth-child(3) {
+  width: 48%;
+  opacity: 0.4;
+}
+
+.office-desk-chair {
+  width: 26px;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--line-strong);
+  opacity: 0.7;
+}
+
+.office-desk-seat {
+  display: grid;
+  place-items: center;
+  margin-top: -2px;
+}
+
+.office-desk-avatar {
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--surface);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+}
+
+.office-desk-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  width: 100%;
+}
+
+.office-desk-name {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-desk-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.office-desk-status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.6;
+}
+
+.office-desk.is-on .office-desk-status::before {
+  background: var(--of-on);
+  opacity: 1;
+  box-shadow: 0 0 6px var(--of-on-glow);
+}
+
+.office-desks-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--of-zone-border);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-13);
+  cursor: pointer;
+  text-align: left;
+}
+
+.office-desks-empty:hover {
+  color: var(--text);
+  border-color: var(--of-gold-line);
+}
+
+.office-desk-ghost {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+}
+
+/* ---- 지금 본부에서는 ---- */
+.office-live {
+  max-width: 1180px;
+  margin: var(--sp-6) auto 0;
+}
+
+.office-live-title {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+
+.office-live-list {
+  display: grid;
+  gap: 8px;
+}
+
+.office-live-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.office-live-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--of-gold);
+  background: var(--of-gold-soft);
+  border: 1px solid var(--of-gold-line);
+}
+
+.office-live-icon .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.office-live-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.office-live-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.office-live-top h4 {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: 700;
+}
+
+.office-live-time {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.office-live-preview {
+  margin: 3px 0 0;
+  font-size: var(--fs-13);
+  color: var(--muted);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.office-live-enter {
+  flex: 0 0 auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--of-gold-line);
+  background: transparent;
+  color: var(--of-gold);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.office-live-enter:hover {
+  background: var(--of-gold-soft);
+}
+
+/* =========================================================================
+   회의실 집중 뷰 (3단)
+   ========================================================================= */
+.office-room {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr) 320px;
+  background: var(--bg);
+}
+
+/* ---- 좌측 봇 ON/OFF ---- */
+.office-bots {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.office-panel-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  min-height: 52px;
+}
+
+.office-panel-title {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.office-panel-title strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.office-panel-count {
+  margin-left: auto;
+  font-size: var(--fs-12);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.office-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--of-gold-line);
+  background: var(--of-gold-soft);
+  color: var(--of-gold);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.office-chip-btn:hover {
+  border-color: var(--of-gold);
+}
+
+.office-bot-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.office-bot-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.office-bot-row:hover {
+  background: var(--surface-subtle);
+}
+
+.office-bot-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.office-bot-avatar {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+}
+
+.office-bot-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.office-bot-name {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-bot-sub {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-bot-row.is-off .office-bot-avatar,
+.office-bot-row.is-off .office-bot-text {
+  opacity: 0.55;
+}
+
+.office-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-subtle);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.office-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+.office-switch.is-on {
+  background: linear-gradient(180deg, var(--of-gold-strong), var(--of-gold));
+  border-color: var(--of-gold);
+}
+
+.office-switch.is-on .office-switch-knob {
+  transform: translateX(16px);
+  background: var(--of-gold-ink);
+}
+
+.office-panel-empty {
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+.office-panel-empty p {
+  margin: 0;
+}
+
+.office-panel-foot {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--line);
+  padding: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.office-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px dashed var(--of-gold-line);
+  background: transparent;
+  color: var(--of-gold);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.office-add-btn:hover {
+  background: var(--of-gold-soft);
+}
+
+.office-members {
+  border-radius: 10px;
+}
+
+.office-members > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 7px 8px;
+  border-radius: 10px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.office-members > summary::-webkit-details-marker {
+  display: none;
+}
+
+.office-members[open] > summary {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.office-members-body {
+  max-height: 320px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+
+.office-members-body .members-toolbar {
+  padding: var(--sp-2);
+}
+
+/* ---- 가운데: 방 탭 + 회의실 대화 ---- */
+.office-chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.office-room-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px var(--sp-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--of-glass);
+  backdrop-filter: blur(12px);
+}
+
+.office-room-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+
+.office-room-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.office-room-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  max-width: 200px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: var(--surface-subtle);
+  color: var(--muted);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.office-room-tab:hover {
+  color: var(--text);
+}
+
+.office-room-tab.is-active {
+  background: var(--of-gold-soft);
+  border-color: var(--of-gold-line);
+  color: var(--text);
+}
+
+.office-room-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-room-tab-badge {
+  min-width: 17px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--of-gold);
+  color: var(--of-gold-ink);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+.office-room-tab.is-add {
+  padding: 0 10px;
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+}
+
+.office-room-bar-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.office-room-bar-actions .office-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.office-chat .chat-trust-notice {
+  flex: 0 0 auto;
+  margin: 0 var(--sp-4);
+}
+
+.office-chat .messages-scroll {
+  padding-inline: max(var(--sp-4), calc((100% - var(--measure)) / 2));
+}
+
+.office-chat .composer-wrap {
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.office-empty-room {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: var(--sp-8) var(--sp-4);
+  text-align: center;
+}
+
+.office-empty-room h2 {
+  margin: 0;
+  font-size: var(--fs-18);
+}
+
+.office-empty-room p {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+/* ---- 우측: 공유 메모 · 공유 파일함 ---- */
+.office-share {
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.office-share-block {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--line);
+}
+
+.office-share-block:last-child {
+  border-bottom: 0;
+}
+
+.office-share-block .office-panel-head {
+  min-height: 48px;
+  padding-block: 8px;
+}
+
+.office-memo-list {
+  padding: 0 var(--sp-2) var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.office-memo {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--of-glass-line);
+  background: linear-gradient(180deg, var(--of-gold-soft), transparent 70%), var(--surface-subtle);
+}
+
+.office-memo-text {
+  margin: 0;
+  font-size: var(--fs-13);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.office-memo-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.office-memo-time {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.office-memo-tools {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  opacity: 0.75;
+}
+
+.office-memo:hover .office-memo-tools {
+  opacity: 1;
+}
+
+.office-memo-editor {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--of-gold-line);
+  background: var(--surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.office-memo-input {
+  width: 100%;
+  resize: vertical;
+  min-height: 64px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+
+.office-memo-input:focus {
+  outline: none;
+  border-color: var(--of-gold);
+  box-shadow: var(--focus-ring);
+}
+
+.office-memo-feedback {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--danger);
+}
+
+.office-memo-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.office-empty-note {
+  margin: 0;
+  padding: 4px 12px 12px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.office-file-list {
+  padding: 0 var(--sp-2) var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.office-file-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.office-file-row:hover {
+  background: var(--surface-subtle);
+}
+
+.office-file-thumb {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-subtle);
+  display: block;
+}
+
+.office-file-thumb .message-image-frame {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.office-file-thumb .message-image {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  display: block;
+}
+
+.office-file-thumb .message-image img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+.office-file-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.office-file-name {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-file-sub {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-file-size {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* =========================================================================
+   반응형: 1024px 미만은 회의실이 꽉 차고, 좌우 패널은 시트로 열린다
+   ========================================================================= */
+.office-mobile-only {
+  display: none;
+}
+
+.office-drawer-backdrop {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .office-mobile-only {
+    display: inline-grid;
+  }
+
+  .office-room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .office-bots,
+  .office-share {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    max-height: 84dvh;
+    border-radius: 20px 20px 0 0;
+    border: 1px solid var(--line-strong);
+    border-bottom: 0;
+    box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.45);
+    transform: translateY(110%);
+    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    padding-bottom: env(safe-area-inset-bottom);
+    overflow: hidden;
+  }
+
+  .office-bots {
+    border-right: 0;
+  }
+
+  .office-share {
+    border-left: 0;
+  }
+
+  .office-shell[data-drawer="bots"] .office-bots,
+  .office-shell[data-drawer="share"] .office-share {
+    transform: translateY(0);
+  }
+
+  .office-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(0, 0, 0, 0.52);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .office-shell[data-drawer] .office-drawer-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .office-panel-head {
+    min-height: 56px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .office-drawer-backdrop {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .office-topbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-inline: var(--sp-3);
+  }
+
+  .office-brand-badges {
+    gap: 5px;
+  }
+
+  .office-mode-chip {
+    display: none;
+  }
+
+  .office-topbar-tools {
+    gap: 4px;
+  }
+
+  .office-avatar-stack {
+    display: none;
+  }
+
+  .office-tabs {
+    padding-inline: var(--sp-3);
+  }
+
+  .office-tab {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: var(--fs-13);
+  }
+
+  .office-view {
+    padding: var(--sp-4) var(--sp-3) var(--sp-10);
+  }
+
+  .office-map-title {
+    font-size: var(--fs-18);
+  }
+
+  .office-floor {
+    padding: 10px;
+    border-radius: 20px;
+  }
+
+  .office-live-row {
+    padding: var(--sp-3);
+  }
+
+  .office-live-enter {
+    align-self: flex-end;
+  }
+
+  .office-live-preview {
+    -webkit-line-clamp: 3;
+  }
+
+  .office-room-bar {
+    padding-inline: var(--sp-2);
+    gap: 4px;
+  }
+
+  .office-room-bar-actions .office-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 400px) {
+  .office-on-chip {
+    padding: 0 9px;
+  }
+
+  .office-tab-label {
+    font-size: var(--fs-12);
+  }
+
+  .office-tab-emoji {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .office-bots,
+  .office-share,
+  .office-drawer-backdrop,
+  .office-desk,
+  .office-switch-knob,
+  .office-tab {
+    transition: none;
+  }
+}

@@ -62,6 +62,19 @@ import {
   serverParticipantStatus,
 } from "./sheets.js?v=2.3.0&history=2&maintenance=1";
 import { PARTICIPANT_FILTERS, participantNotes, participantRole, participantRoleLabel } from "./participant-avatar.js?v=2.3.0";
+import {
+  applyOfficeSkin,
+  attachOfficeDrawers,
+  buildOfficeBotsPanel,
+  buildOfficeHeader,
+  buildOfficeMapView,
+  buildOfficeSharePanel,
+  buildOfficeTabs,
+  renderBotList,
+  renderHeaderSummary,
+  renderOfficeFileList,
+  renderOfficeMap,
+} from "./office.js?v=1";
 import { initTheme } from "./theme.js?v=2.3.0";
 import { createImagePicker, createImageViewer, formatImageBytes, postImage } from "./images.js?v=2.3.0";
 
@@ -118,6 +131,10 @@ const state = {
   replyTo: null,
 
   mobilePane: "rooms", // 'rooms' | 'chat' | 'settings'
+  appView: "office", // 'office' 오피스 맵 | 'room' 회의실 집중 뷰
+  botsSig: "",
+  tabsSig: "",
+  mapSig: "",
   settingsOpen: false,
   rightPanelCollapsed: false,
   guestNoticeCollapsed: false,
@@ -192,6 +209,10 @@ function resetSessionView() {
   state.meInfo = null;
   state.lastOverviewAt = 0;
   state.mobilePane = "rooms";
+  state.appView = "office";
+  state.botsSig = "";
+  state.tabsSig = "";
+  state.mapSig = "";
   state.settingsOpen = false;
   state.rightPanelCollapsed = false;
   state.guestNoticeCollapsed = false;
@@ -1000,6 +1021,7 @@ async function loadSpaceBootstrap() {
       const accessible = state.rooms.some((r) => r.room_id === linkedRoom);
       state.currentRoomId = accessible ? linkedRoom : "";
       state.mobilePane = "chat";
+      if (accessible) state.appView = "room";
       if (!accessible) state.statusBanner = { kind: "warn", text: "이 방에 접근할 수 없습니다." };
     } else if (!currentRoom() && state.rooms.length > 0) {
       state.currentRoomId = state.rooms[0].room_id;
@@ -1042,11 +1064,25 @@ function resetRoomView(roomId) {
 async function selectRoom(roomId, switchMobileToChat = true) {
   if (!state.rooms.some((r) => r.room_id === roomId)) return;
   resetRoomView(roomId);
+  state.appView = "room";
+  state.botsSig = "";
   window.history.replaceState(null, "", `/app/${encodeURIComponent(roomId)}/`);
   if (switchMobileToChat) state.mobilePane = "chat";
   state.statusBanner = null;
   renderApp();
   await pollCurrentRoom(true);
+}
+
+/** 오피스 맵(홈)으로 돌아가기: 방은 나가되 열쇠와 방 목록은 그대로 둔다. */
+function openOfficeMap() {
+  sheets.closeSheet();
+  state.appView = "office";
+  state.settingsOpen = false;
+  state.statusBanner = null;
+  state.mapSig = "";
+  window.history.replaceState(null, "", "/app");
+  renderApp();
+  if (state.currentRoomId) void pollCurrentRoom(false, true);
 }
 
 async function pollCurrentRoom(initial = false, refreshOverview = false) {
@@ -1363,6 +1399,7 @@ function syncDynamicConversationUI(newMessages = []) {
     guestIdentity.hidden = !state.guestMeta.meName;
     guestIdentity.textContent = state.guestMeta.meName ? `참가자: ${state.guestMeta.meName}` : "";
   }
+  if (state.route === "app" && getSpaceKey() && !state.settingsOpen) refreshOfficeView();
 }
 
 function renderStatusSlot(slot) {
@@ -2513,6 +2550,7 @@ function buildSettingsPane() {
             className: "btn btn-ghost",
             onClick: () => {
               state.settingsOpen = false;
+              state.appView = state.currentRoomId ? "room" : "office";
               state.mobilePane = state.currentRoomId ? "chat" : "rooms";
               renderApp();
               if (state.currentRoomId) pollCurrentRoom(false);
@@ -2741,46 +2779,36 @@ function renderOwnerApp() {
     return;
   }
 
-  const shellClasses = ["app-shell"];
-  if (state.rightPanelCollapsed) shellClasses.push("is-panel-collapsed");
-  if (state.settingsOpen) shellClasses.push("is-settings-open");
+  const ownerSeat = state.rooms
+    .flatMap((r) => state.participantsByRoom.get(r.room_id) ?? r.participants ?? [])
+    .find((p) => p.is_owner) || null;
 
   const shell = el("div", {
-    className: shellClasses.join(" "),
-    dataset: { mobilePane: state.settingsOpen ? "settings" : state.mobilePane },
+    className: `office-shell${state.settingsOpen ? " is-settings" : ""}`,
+    dataset: { officeView: state.settingsOpen ? "settings" : state.appView },
   });
 
-  // 1) 좌측 방 목록 (화면 4)
-  const roomsListBox = el("div", { id: "rooms-list-box", className: "rooms-list" });
-  renderRoomListItems(roomsListBox);
-
-  const roomsPane = el(
-    "aside",
-    { className: "rooms-pane", "aria-label": "방 목록" },
-    el(
-      "div",
-      { className: "pane-topbar" },
-      el("span", { className: "pane-title", text: BRAND_NAME }),
-      buildChatSettingsButton(false, "설정 열기"),
-    ),
-    el(
-      "div",
-      { className: "rooms-toolbar" },
-      el(
-        "button",
-        {
-          type: "button",
-          className: "btn btn-primary btn-block",
-          onClick: (e) => triggerRoomCreate(e.currentTarget),
-        },
-        icon("plus", "icon-sm"),
-        "새 방",
-      ),
-    ),
-    roomsListBox,
+  shell.appendChild(
+    buildOfficeHeader({
+      ownerLabel: ownerSeat?.name || "서수",
+      rooms: state.rooms,
+      participantsByRoom: state.participantsByRoom,
+      tools: [
+        buildChatSettingsButton(false, "설정 열기"),
+        el(
+          "button",
+          {
+            type: "button",
+            className: "office-icon-btn",
+            "aria-label": "공간 설정 열기",
+            title: "공간 설정",
+            onClick: (event) => openSpaceSettings(event.currentTarget),
+          },
+          icon("settings"),
+        ),
+      ],
+    }),
   );
-
-  shell.appendChild(roomsPane);
 
   if (state.settingsOpen) {
     shell.appendChild(buildSettingsPane());
@@ -2788,8 +2816,328 @@ function renderOwnerApp() {
     return;
   }
 
-  // 2) 중앙 방 대화 (화면 5)
+  shell.appendChild(
+    buildOfficeTabs({
+      view: state.appView,
+      onChange: (next, trigger) => {
+        if (next === "office") {
+          openOfficeMap();
+          return;
+        }
+        const target = state.currentRoomId || state.rooms[0]?.room_id;
+        if (target) void selectRoom(target);
+        else triggerRoomCreate(trigger);
+      },
+    }),
+  );
+
+  shell.appendChild(state.appView === "room" ? buildOfficeRoomView() : buildOfficeMapView(officeMapContext()));
+
+  appRoot.appendChild(shell);
+  attachOfficeDrawers(shell);
+  syncReplyBar();
+}
+
+/* =========================================================================
+   오피스 맵 · 회의실 집중 뷰 보조 (office.js에 넘기는 화면 문맥)
+   ========================================================================= */
+function officeMapContext() {
+  return {
+    rooms: state.rooms,
+    participantsByRoom: state.participantsByRoom,
+    avatarFor: profileWithAvatar,
+    onEnterRoom: (roomId) => void selectRoom(roomId),
+    onCreateRoom: (trigger) => triggerRoomCreate(trigger),
+  };
+}
+
+function botRenderContext() {
   const room = currentRoom();
+  return {
+    roomId: room?.room_id || "",
+    participants: room ? currentParticipants() : [],
+    avatarFor: profileWithAvatar,
+    onOpenParticipant: (p, trigger) => triggerParticipantDetail(p, trigger),
+    onAddParticipant: (trigger) => triggerAddParticipant(trigger),
+    onBotsChanged: refreshOfficeHeaderSummary,
+  };
+}
+
+function officeShareContext() {
+  const room = currentRoom();
+  const auth = { spaceKey: getSpaceKey() };
+  const generation = state.sessionGen;
+  const view = state.roomGen;
+  return {
+    roomId: room?.room_id || "",
+    messages: state.messages,
+    participants: currentParticipants(),
+    renderImage: (message) => {
+      const isCurrent = () => generation === state.sessionGen && view === state.roomGen;
+      return imageViewer.render(message, {
+        path: `/api/rooms/${encodeURIComponent(room?.room_id)}/image/${message.id}`,
+        auth,
+        isCurrent,
+        onError: (err) => {
+          if (isCurrent() && isAuthRefusal(err)) handleDefinitiveAuthRefusal(err, false);
+        },
+      });
+    },
+  };
+}
+
+function refreshOfficeHeaderSummary() {
+  const summary = document.getElementById("office-header-summary");
+  if (summary) {
+    renderHeaderSummary(summary, { rooms: state.rooms, participantsByRoom: state.participantsByRoom });
+  }
+}
+
+function roomTabsSig() {
+  return state.rooms
+    .map((r) => `${r.room_id}:${r.name}:${r.unread_count ?? 0}`)
+    .join("|") + `#${state.currentRoomId}`;
+}
+
+function botsSig() {
+  if (!state.currentRoomId) return "";
+  return state.currentRoomId + "|" + currentParticipants()
+    .map((p) => `${p.participant_id}:${p.name}:${p.revoked ? 1 : 0}:${p.avatar_rev ?? ""}`)
+    .join(",");
+}
+
+function mapSig() {
+  return state.rooms
+    .map((r) => {
+      const roster = state.participantsByRoom.get(r.room_id) ?? r.participants ?? [];
+      return [
+        r.room_id,
+        r.name,
+        r.last_message_at ?? 0,
+        r.unread_count ?? 0,
+        roster.map((p) => `${p.participant_id}:${p.name}:${p.revoked ? 1 : 0}:${p.avatar_rev ?? ""}`).join(","),
+      ].join(":");
+    })
+    .join("|");
+}
+
+function renderRoomTabs(box) {
+  clearNode(box);
+  for (const room of state.rooms) {
+    const active = room.room_id === state.currentRoomId;
+    const unread = Number(room.unread_count) || 0;
+    box.append(
+      el(
+        "button",
+        {
+          type: "button",
+          className: `office-room-tab${active ? " is-active" : ""}`,
+          role: "tab",
+          "aria-selected": String(active),
+          onClick: () => {
+            if (!active) void selectRoom(room.room_id);
+          },
+        },
+        el("span", { className: "office-room-tab-name", text: room.name }),
+        unread > 0
+          ? el("span", { className: "office-room-tab-badge", text: unread >= 100 ? "99+" : String(unread) })
+          : null,
+      ),
+    );
+  }
+  box.append(
+    el(
+      "button",
+      {
+        type: "button",
+        className: "office-room-tab is-add",
+        "aria-label": "새 방 만들기",
+        title: "새 방 만들기",
+        onClick: (event) => triggerRoomCreate(event.currentTarget),
+      },
+      icon("plus", "icon-sm"),
+    ),
+  );
+}
+
+function buildOfficeRoomView() {
+  const room = currentRoom();
+  const grid = el("div", { className: "office-room" });
+
+  // 좌측: 봇 ON/OFF + 참가자 전체 보기(기존 필터·목록 유지)
+  const membersBox = el("div", { id: "desktop-members-box", className: "members-body" });
+  renderDesktopMembersList(membersBox);
+  const membersNode = el(
+    "div",
+    { className: "office-members-body" },
+    el(
+      "div",
+      { className: "members-toolbar" },
+      el(
+        "select",
+        {
+          className: "select",
+          "aria-label": "참가자 역할 필터",
+          onChange: (event) => {
+            state.memberFilter = event.target.value;
+            renderDesktopMembersList(membersBox);
+          },
+        },
+        ...PARTICIPANT_FILTERS.map(([value, text]) => {
+          const option = el("option", { value, text });
+          option.selected = state.memberFilter === value;
+          return option;
+        }),
+      ),
+    ),
+    membersBox,
+  );
+
+  grid.append(buildOfficeBotsPanel({ ...botRenderContext(), membersNode }));
+
+  // 가운데: 방 탭 + 회의실 채팅
+  const tabsBox = el("div", {
+    className: "office-room-tabs",
+    id: "office-room-tabs",
+    role: "tablist",
+    "aria-label": "방 전환",
+  });
+  state.tabsSig = roomTabsSig();
+  renderRoomTabs(tabsBox);
+
+  const drawerButton = (key, label, iconName) =>
+    el(
+      "button",
+      {
+        type: "button",
+        className: "office-icon-btn office-mobile-only",
+        "data-office-drawer": key,
+        "aria-expanded": "false",
+        "aria-label": label,
+        title: label,
+      },
+      icon(iconName, "icon-sm"),
+    );
+
+  const actions = el(
+    "div",
+    { className: "office-room-bar-actions" },
+    drawerButton("bots", "봇 ON/OFF 열기", "botOther"),
+    drawerButton("share", "공유 메모·파일함 열기", "note"),
+  );
+
+  if (room) {
+    actions.append(
+      el(
+        "button",
+        {
+          type: "button",
+          className: "office-icon-btn",
+          "aria-label": "참가자 보기",
+          title: "참가자",
+          onClick: async (event) => {
+            const trigger = event.currentTarget;
+            const generation = state.roomGen;
+            try {
+              const { participants } = await apiRequest(`/api/rooms/${encodeURIComponent(room.room_id)}/participants`, {
+                spaceKey: getSpaceKey(),
+              });
+              if (generation === state.roomGen && Array.isArray(participants)) {
+                storeRoster(room.room_id, participants);
+                await loadRosterAvatars(room.room_id, participants, getSpaceKey());
+              }
+            } catch (err) {
+              if (generation === state.roomGen && isAuthRefusal(err)) {
+                handleDefinitiveAuthRefusal(err, false);
+                return;
+              }
+            }
+            if (generation !== state.roomGen || !trigger.isConnected) return;
+            openMobileMembersSheet(sheets, {
+              roomName: room.name,
+              participants: currentParticipants().map(profileWithAvatar),
+              trigger,
+              onPickParticipant: (p, trig) => triggerParticipantDetail(p, trig),
+              onOpenAdd: (trig) => triggerAddParticipant(trig),
+            });
+          },
+        },
+        icon("users", "icon-sm"),
+      ),
+      el(
+        "button",
+        {
+          type: "button",
+          className: "office-icon-btn",
+          "aria-label": "방 이름 변경 및 삭제",
+          title: "방 설정",
+          onClick: (event) =>
+            openRoomManageSheet(sheets, {
+              room,
+              trigger: event.currentTarget,
+              onRenameRoom: async (rid, nextName) => {
+                const generation = state.sessionGen;
+                await apiRequest(`/api/rooms/${encodeURIComponent(rid)}`, {
+                  method: "PATCH",
+                  spaceKey: getSpaceKey(),
+                  body: { name: nextName },
+                });
+                if (generation === state.sessionGen) await loadSpaceBootstrap();
+              },
+              onDeleteRoom: async (rid) => {
+                const generation = state.sessionGen;
+                bumpRoomGen();
+                const result = await apiRequest(`/api/rooms/${encodeURIComponent(rid)}`, {
+                  method: "DELETE",
+                  spaceKey: getSpaceKey(),
+                });
+                if (generation !== state.sessionGen) return;
+                state.participantsByRoom.delete(rid);
+                resetRoomView("");
+                state.appView = "office";
+                window.history.replaceState(null, "", "/app");
+                await loadSpaceBootstrap();
+                if (result.cleanup_pending && generation === state.sessionGen) {
+                  state.statusBanner = { kind: "accent", text: "방을 닫았습니다. 기록과 이미지는 정기 작업에서 나누어 지웁니다." };
+                  renderApp();
+                }
+              },
+            }),
+        },
+        icon("edit", "icon-sm"),
+      ),
+    );
+  }
+
+  const chat = el("section", { className: "office-chat", "aria-label": "회의실 대화" });
+  chat.append(el("div", { className: "office-room-bar" }, tabsBox, actions));
+
+  const sharePanel = buildOfficeSharePanel(officeShareContext());
+  const backdrop = el("div", { className: "office-drawer-backdrop", "aria-hidden": "true" });
+
+  if (!room) {
+    chat.append(
+      el(
+        "div",
+        { className: "office-empty-room" },
+        el("h2", { text: "아직 열린 회의실이 없어요" }),
+        el("p", { text: "방을 만들면 이 자리에서 대화와 공유 메모·파일이 시작됩니다." }),
+        el(
+          "button",
+          {
+            type: "button",
+            className: "btn btn-primary",
+            onClick: (event) => triggerRoomCreate(event.currentTarget),
+          },
+          icon("plus", "icon-sm"),
+          "방 만들기",
+        ),
+      ),
+    );
+    grid.append(chat, sharePanel, backdrop);
+    return grid;
+  }
+
   const statusSlot = el("div", { id: "chat-status-slot", className: "status-slot" });
   renderStatusSlot(statusSlot);
 
@@ -2804,187 +3152,50 @@ function renderOwnerApp() {
   renderMessagesTimeline(msgScrollBox);
   observeHistoryScroll(msgScrollBox);
 
-  const chatPane = el(
-    "main",
-    { id: "main-focus", tabindex: "-1", className: "chat-pane" },
-    el(
-      "header",
-      { className: "pane-topbar" },
-      el(
-        "div",
-        { className: "chat-header-left" },
-        el(
-          "button",
-          {
-            type: "button",
-            className: "icon-btn mobile-only",
-            "aria-label": "방 목록으로",
-            onClick: () => {
-              state.mobilePane = "rooms";
-              renderApp();
-            },
-          },
-          icon("arrowLeft"),
-        ),
-        el("h1", { className: "pane-title", text: room ? room.name : "방을 선택하세요" }),
-        room
-          ? el(
-              "button",
-              {
-                type: "button",
-                className: "icon-btn",
-                "aria-label": "방 이름 변경 및 삭제",
-                title: "방 설정",
-                onClick: (e) =>
-                  openRoomManageSheet(sheets, {
-                    room,
-                    trigger: e.currentTarget,
-                    onRenameRoom: async (rid, nextName) => {
-                      const generation = state.sessionGen;
-                      await apiRequest(`/api/rooms/${encodeURIComponent(rid)}`, {
-                        method: "PATCH",
-                        spaceKey: getSpaceKey(),
-                        body: { name: nextName },
-                      });
-                      if (generation === state.sessionGen) await loadSpaceBootstrap();
-                    },
-                    onDeleteRoom: async (rid) => {
-                      const generation = state.sessionGen;
-                      bumpRoomGen();
-                      const result = await apiRequest(`/api/rooms/${encodeURIComponent(rid)}`, {
-                        method: "DELETE",
-                        spaceKey: getSpaceKey(),
-                      });
-                      if (generation !== state.sessionGen) return;
-                      state.participantsByRoom.delete(rid);
-                      resetRoomView("");
-                      window.history.replaceState(null, "", "/app");
-                      state.mobilePane = "rooms";
-                      await loadSpaceBootstrap();
-                      if (result.cleanup_pending && generation === state.sessionGen) {
-                        state.statusBanner = { kind: "accent", text: "방을 닫았습니다. 기록과 이미지는 정기 작업에서 나누어 지웁니다." };
-                        renderApp();
-                      }
-                    },
-                  }),
-              },
-              icon("edit", "icon-sm"),
-            )
-          : null,
-      ),
-      room
-        ? el(
-            "div",
-            { className: "chat-header-right" },
-            // 데스크톱에서는 좌측 상단의 같은 설정 버튼이 있으므로 모바일에서만 둔다.
-            buildChatSettingsButton(false, "채팅 설정", "mobile-only"),
-            el(
-              "button",
-              {
-                type: "button",
-                className: "btn mobile-only",
-                "aria-label": "참가자 시트 열기",
-                onClick: async (e) => {
-                  const trigger = e.currentTarget;
-                  const generation = state.roomGen;
-                  try {
-                    const { participants } = await apiRequest(`/api/rooms/${encodeURIComponent(room.room_id)}/participants`, {
-                      spaceKey: getSpaceKey(),
-                    });
-                    if (generation === state.roomGen && Array.isArray(participants)) {
-                      storeRoster(room.room_id, participants);
-                      await loadRosterAvatars(room.room_id, participants, getSpaceKey());
-                    }
-                  } catch (err) {
-                    if (generation === state.roomGen && isAuthRefusal(err)) {
-                      handleDefinitiveAuthRefusal(err, false);
-                      return;
-                    }
-                  }
-                  if (generation !== state.roomGen || !trigger.isConnected) return;
-                  openMobileMembersSheet(sheets, {
-                    roomName: room.name,
-                    participants: currentParticipants().map(profileWithAvatar),
-                    trigger,
-                    onPickParticipant: (p, trig) => triggerParticipantDetail(p, trig),
-                    onOpenAdd: (trig) => triggerAddParticipant(trig),
-                  });
-                },
-              },
-              icon("users", "icon-sm"),
-              el("span", { className: "btn-label", text: "참가자" }),
-            ),
-            el(
-              "button",
-              {
-                type: "button",
-                className: "icon-btn desktop-only",
-                "aria-label": state.rightPanelCollapsed ? "참가자 패널 펼치기" : "참가자 패널 접기",
-                title: state.rightPanelCollapsed ? "참가자 패널 펼치기" : "참가자 패널 접기",
-                onClick: () => {
-                  state.rightPanelCollapsed = !state.rightPanelCollapsed;
-                  renderApp();
-                },
-              },
-              icon("panel"),
-            ),
-          )
-        : null,
-    ),
-    room ? buildChatTrustNotice() : null,
+  chat.append(
+    buildChatTrustNotice(),
     statusSlot,
     msgScrollBox,
-    room ? buildComposer({ isGuest: false }) : null,
+    buildComposer({ isGuest: false }),
   );
-  shell.appendChild(chatPane);
 
-  // 3) 우측 참가자 패널 (데스크톱 320px, 접힘 가능)
-  if (!state.rightPanelCollapsed) {
-    const membersBox = el("div", { id: "desktop-members-box", className: "members-body" });
-    renderDesktopMembersList(membersBox);
+  grid.append(chat, sharePanel, backdrop);
+  return grid;
+}
 
-    const membersPane = el(
-      "aside",
-      { className: "members-pane desktop-only", "aria-label": "참가자 패널" },
-      el(
-        "div",
-        { className: "pane-topbar members-topbar" },
-        el("h2", { className: "pane-title", text: "참가자" }),
-        room
-          ? el(
-              "button",
-              {
-                type: "button",
-                className: "btn btn-nowrap",
-                "aria-label": "참가자 넣기",
-                onClick: (e) => triggerAddParticipant(e.currentTarget),
-              },
-              icon("plus", "icon-sm"),
-              "넣기",
-            )
-          : null,
-      ),
-      el(
-        "div",
-        { className: "members-toolbar" },
-        el("select", { className: "select", "aria-label": "참가자 역할 필터",
-          onChange: (e) => {
-            state.memberFilter = e.target.value;
-            renderDesktopMembersList(membersBox);
-          },
-        }, ...PARTICIPANT_FILTERS.map(([value, text]) => {
-          const option = el("option", { value, text });
-          option.selected = state.memberFilter === value;
-          return option;
-        })),
-      ),
-      membersBox,
-    );
-    shell.appendChild(membersPane);
+/** 폴링·참가자 변경 뒤 오피스 화면 조각만 다시 그린다(입력 중인 입력창은 건드리지 않는다). */
+function refreshOfficeView() {
+  refreshOfficeHeaderSummary();
+
+  const tabs = document.getElementById("office-room-tabs");
+  if (tabs) {
+    const sig = roomTabsSig();
+    if (sig !== state.tabsSig) {
+      state.tabsSig = sig;
+      renderRoomTabs(tabs);
+    }
   }
 
-  appRoot.appendChild(shell);
-  syncReplyBar();
+  const botList = document.getElementById("office-bot-list");
+  if (botList) {
+    const sig = botsSig();
+    if (sig !== state.botsSig) {
+      state.botsSig = sig;
+      renderBotList(botList, botRenderContext());
+    }
+  }
+
+  const fileList = document.getElementById("office-file-list");
+  if (fileList) renderOfficeFileList(fileList, officeShareContext());
+
+  const map = document.getElementById("office-map-root");
+  if (map) {
+    const sig = mapSig();
+    if (sig !== state.mapSig) {
+      state.mapSig = sig;
+      renderOfficeMap(map, officeMapContext());
+    }
+  }
 }
 
 /* =========================================================================
@@ -3182,10 +3393,13 @@ function renderGuestRoomApp() {
 
 function renderApp() {
   if (state.route === "landing") {
+    applyOfficeSkin(false);
     renderLandingPage();
   } else if (state.route === "guest") {
+    applyOfficeSkin(false);
     renderGuestRoomApp();
   } else {
+    applyOfficeSkin(Boolean(getSpaceKey()));
     renderOwnerApp();
   }
 }
